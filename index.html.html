@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound and Time Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--fg:#1d2330;--mut:#5d6575;--card:#fff;--ac:#2f5d9e;--acf:#fff;--bd:#d9d6cd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--fg:#e8e9ec;--mut:#9aa1ae;--card:#1d222b;--ac:#7fa8e6;--acf:#10141b;--bd:#2d3440;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171d;--fg:#e8e9ec;--mut:#9aa1ae;--card:#1d222b;--ac:#7fa8e6;--acf:#10141b;--bd:#2d3440;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:620px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
+p{margin:0 0 14px}.mut{color:var(--mut);font-size:15px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:22px}
+label{display:block;margin:12px 0 4px;font:600 14px system-ui,sans-serif}
+input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+input[type=checkbox],input[type=radio]{width:auto;margin-right:8px}
+.chk{display:flex;align-items:flex-start;font:15px/1.4 system-ui,sans-serif;margin:14px 0;font-weight:400}
+button{font:600 16px system-ui,sans-serif;padding:12px 22px;border:0;border-radius:10px;background:var(--ac);color:var(--acf);cursor:pointer;margin:6px 8px 6px 0}
+button.alt{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+button:disabled{opacity:.4;cursor:default}
+.big{display:block;width:100%;height:240px;font-size:20px;margin:16px 0 0}
+.dot{width:90px;height:90px;border-radius:50%;background:var(--ac);opacity:.25;margin:30px auto;animation:p 3s ease-in-out infinite}
+@keyframes p{50%{opacity:.5}}
+.ctr{text-align:center}textarea{height:90px;font:12px monospace}
+</style>
+</head>
+<body>
+<main>
+<h1>Sound and Time Study</h1>
+<p class="mut" id="sub">About 16 minutes</p>
+
+<section class="screen card" id="s-setup">
+<h2>Before we start</h2>
+<p>You’ll hear different background sounds and estimate when 15 seconds have passed.</p>
+<p>Before you begin, please:</p>
+<ul style="margin:0 0 14px;padding-left:22px"><li>Wear headphones.</li><li>Sit in a quiet room.</li><li>Don’t look at any clock, watch, phone or timer during the study.</li><li>Avoid rooms where a clock is ticking.</li></ul>
+<label>Your name</label><input id="pid" placeholder="First and last name">
+
+
+
+
+
+<label>Headphone type</label><select id="hp"><option>Over-ear (closed)</option><option>Over-ear (open)</option><option>In-ear / earbuds</option><option>Other</option></select>
+
+
+
+
+<button id="go1" disabled>Continue</button>
+</section>
+
+<section class="screen card" id="s-check" hidden>
+<h2>Headphone and volume check</h2>
+<p>Put on your headphones. Test each ear, then play the sample and set your device volume to a <b>comfortable, clearly audible</b> level (some later sounds are harsh, so keep it moderate).</p>
+<button class="alt" id="tl">Left ear</button><button class="alt" id="tr">Right ear</button>
+<button class="alt" id="tn">Play sample sound</button><button class="alt" id="tx">Stop sample</button>
+<label class="chk"><input type="checkbox" id="ok">I heard left then right, and I will not change my volume from now on.</label>
+<button id="go2" disabled>Continue</button>
+</section>
+
+<section class="screen card" id="s-inst" hidden>
+<h2>How it works</h2>
+<p>On each trial a sound (or silence) will play. <b>Press the big button or the space bar when you think exactly 15 seconds have passed</b> since it started.</p>
+<p>Please <b>do not</b> count, tap, hum, or look at any clock or timer. Just go by feel. First, a practice trial.</p>
+<button id="go3">Start practice</button>
+</section>
+
+<section class="screen card" id="s-blk" hidden>
+<h2 id="bh"></h2><p id="bn"></p><p>Take a moment, then continue when you’re ready.</p><button id="bgo">Continue</button>
+</section>
+
+<section class="screen card" id="s-ready" hidden>
+<p class="mut" id="rl"></p><h2>Ready?</h2>
+<p id="rt">Press Begin, then press the button when you think 15 seconds have passed.</p><button id="begin">Begin</button>
+</section>
+
+<section class="screen card ctr" id="s-calib" hidden>
+<h2>Listen to 10 seconds of silence</h2><div class="dot"></div><p class="mut">The sound will start on its own. Then click when you think 15 seconds of the sound have passed.</p>
+</section>
+
+<section class="screen card" id="s-trial" hidden>
+<p class="ctr mut">Press when you think 15 seconds have passed</p>
+<button class="big" id="resp">Press at 15 seconds<br><small>(or space bar)</small></button>
+</section>
+
+<section class="screen card" id="s-survey" hidden>
+<h2>Quick questions about that block</h2>
+<div id="pl"><label>How pleasant was that sound to you? (1 = most unpleasant/unbearable, 10 = very pleasant)</label>
+<input type="range" id="aro" min="1" max="10" value="5"><div class="mut" id="arov">5</div></div>
+<label>Did you count or use a clock or other timing strategy?</label>
+<select id="cnt"><option value="no">No</option><option value="sometimes">Sometimes</option><option value="yes">Yes</option></select>
+<button id="sgo" style="margin-top:16px">Continue</button>
+</section>
+
+<section class="screen card" id="s-done" hidden>
+<h2>Thank you!</h2>
+<p>Thank you for taking part! Here is how close you were to 15 seconds with each sound (100% means exactly 15 seconds).</p>
+<div id="res" style="margin-bottom:14px"></div>
+<button id="d3" class="alt" style="margin-bottom:18px">Download my results (PDF)</button><button id="d4" class="alt" style="margin-bottom:18px">Download every trial (PDF)</button>
+<p><b>Before you close:</b> please save your two data files below and send them to the researcher. After that, you can close this page.</p>
+<button id="d1">Save trials.csv</button><button id="d2">Save participants.csv</button>
+<details><summary class="mut">If saving doesn’t work, copy the text here</summary>
+<label>trials.csv</label><textarea id="t1" readonly></textarea><label>participants.csv</label><textarea id="t2" readonly></textarea></details>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const COND=["silence","pink","rain","siren","orch","meter"];
+const TARGET=15,MAXT=45,NTR=5,TICK_HZ=2,RMS=0.05;
+let ctx,bufs={},P={},rows=[],plan=[],idx=0,cur=null,tone=null;
+
+function show(id){document.querySelectorAll(".screen").forEach(e=>e.hidden=e.id!==id);window.scrollTo(0,0)}
+const rms=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];return Math.sqrt(s/a.length)};
+
+function siren(sr,n){const a=new Float32Array(n);let ph=0;
+  for(let i=0;i<n;i++){const t=i/sr,tri=Math.abs(((t*.8)%1)*2-1),f=650+950*tri+90*Math.sin(2*Math.PI*8*t);
+    ph+=2*Math.PI*f/sr;a[i]=Math.sin(ph)+.6*Math.sin(2*ph)+.4*Math.sin(3*ph)+.3*Math.sin(5*ph)}
+  return a}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function nt(a,sr,t,d,m,v,k){const s=Math.floor(t*sr),n=Math.floor(d*sr),f=mf(m);
+  for(let i=0;i<n&&s+i<a.length;i++){const x=i/sr;let y;
+    if(k===2)y=(Math.random()*2-1)*Math.exp(-x*25);
+    else{const ph=2*Math.PI*f*x+.25*Math.sin(2*Math.PI*5.5*x);y=0;for(let h=1;h<=5;h++)y+=Math.sin(h*ph)/h;
+      y*=k===1?Math.exp(-x*8):Math.min(1,x/.02)*Math.min(1,(d-x)/.04)}
+    a[s+i]+=v*y}}
+function orch(sr,n){const a=new Float32Array(n),st=.085,bar=16*st,C=[[62,65,69],[58,62,65],[55,58,62],[57,61,64]],pat=[0,1,2,1,2,1,0,1];
+  for(let b=0;b*bar<n/sr;b++){const ch=C[b%4],t0=b*bar;
+    nt(a,sr,t0,bar,ch[0]-12,.8,0);nt(a,sr,t0,.9,0,.5,2);nt(a,sr,t0,bar/2,ch[2]+24,.3,0);
+    for(let j=0;j<16;j++){nt(a,sr,t0+j*st,.11,ch[pat[j%8]]+12*(1+(j>>3)),.5,0);if(j%4===0)nt(a,sr,t0+j*st,.3,ch[0]-24,.9,1)}}
+  return a}
+function meter(sr,n){const a=new Float32Array(n),S=[[4,100,4],[3,150,4],[5,210,5],[7,240,3],[6,125,4],[2,170,6]],sc=[62,64,65,67,69,70,72,74],T=n/sr;
+  let t=0,b=0;
+  while(t<T)for(const[nb,bpm,bars]of S)for(let r=0;r<bars;r++){const d=60/bpm;
+    for(let k=0;k<nb&&t<T;k++){const m=sc[(b*3+k*2)%8];
+      if(k===0){nt(a,sr,t,d*.9,m-24,.9,1);nt(a,sr,t,.12,0,.6,2);nt(a,sr,t,d*.95,m,.5,0)}
+      else nt(a,sr,t,d*.8,m+(k%2?12:0),.35,0);
+      t+=d}
+    b++}
+  return a}
+function build(){
+  const sr=ctx.sampleRate,n=sr*60,raw={};
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;const pink=new Float32Array(n);
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;pink[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362;b6=w*.115926}
+  const rain=new Float32Array(n);let lp=0;
+  for(let i=0;i<n;i++){lp+=.3*((Math.random()*2-1)-lp);rain[i]=lp*.25}
+  for(let k=0;k<60*40;k++){ // irregular crackle bursts, random timing/size/length
+    const pos=Math.floor(Math.random()*(n-sr)),amp=Math.pow(Math.random(),2),len=Math.floor(sr*(.002+Math.random()*.01));
+    for(let j=0;j<len;j++)rain[pos+j]+=amp*(Math.random()*2-1)*Math.exp(-5*j/len)}
+  raw.pink=pink;raw.rain=rain;raw.siren=siren(sr,n);raw.orch=orch(sr,n);raw.meter=meter(sr,n);
+  let peak=0;
+  for(const k in raw){const g=RMS/rms(raw[k]);const a=raw[k];for(let i=0;i<n;i++){a[i]*=g;const v=Math.abs(a[i]);if(v>peak)peak=v}}
+  const guard=peak>.95?.95/peak:1;
+  for(const k in raw){const a=raw[k];if(guard<1)for(let i=0;i<n;i++)a[i]*=guard;
+    const b=ctx.createBuffer(1,n,sr);b.copyToChannel(a,0);bufs[k]=b;raw[k]=null}
+}
+function play(c,off){
+  if(c==="silence")return null;
+  const s=ctx.createBufferSource();s.buffer=bufs[c];s.loop=true;
+  const g=ctx.createGain();g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(1,ctx.currentTime+.05);
+  s.connect(g).connect(ctx.destination);s.start(0,off?Math.random()*10:0);return{s,g}}
+function halt(h){if(!h)return;const t=ctx.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setValueAtTime(h.g.gain.value,t);h.g.gain.linearRampToValueAtTime(0,t+.08);h.s.stop(t+.1)}
+function beep(pan){const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();o.frequency.value=440;g.gain.value=.15;p.pan.value=pan;o.connect(g).connect(p).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.8)}
+
+// setup
+$("#pid").addEventListener("input",()=>$("#go1").disabled=!$("#pid").value.trim());
+$("#go1").onclick=()=>{
+  ctx=new (window.AudioContext||window.webkitAudioContext)();build();
+  const ord=["silence",...COND.filter(c=>c!=="silence").map(c=>[Math.random(),c]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])];
+  P={name:$("#pid").value.trim(),headphone_type:$("#hp").value,block_order:ord.join(">"),sample_rate:ctx.sampleRate,start_time:new Date().toISOString()};
+  plan=[{practice:1,cond:"pink",block:0,t:1,calib:0,first:0,last:0}];
+  ord.forEach((c,b)=>{const cf=[1,0,0,0,0].map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+    const n=c==="silence"?3:NTR;for(let t=1;t<=n;t++)plan.push({practice:0,cond:c,block:b+1,t,n,calib:c!=="silence"&&t===5?1:0,first:t===1,last:t===n})});
+  show("s-check")};
+
+// check
+$("#tl").onclick=()=>beep(-1);$("#tr").onclick=()=>beep(1);
+$("#tn").onclick=()=>{halt(tone);tone=play("pink",1)};$("#tx").onclick=()=>{halt(tone);tone=null};
+$("#ok").onchange=e=>$("#go2").disabled=!e.target.checked;
+$("#go2").onclick=()=>{halt(tone);tone=null;show("s-inst")};
+$("#go3").onclick=()=>step();
+
+// flow
+function step(){
+  if(idx>=plan.length)return finish();
+  const t=plan[idx];
+  if(t.first){$("#bh").textContent=`Block ${t.block} of 6`;$("#bn").textContent=t.cond==="silence"?"This first block has no sound. Press Begin, then press when you think 15 seconds of silence have passed.":"";$("#bgo").onclick=ready2;show("s-blk")}else ready2()}
+function ready2(){
+  const t=plan[idx];
+  $("#rl").textContent=t.practice?"Practice trial":`Block ${t.block} of 6 · trial ${t.t} of ${t.n}`;
+  $("#rt").textContent=t.calib?"When you click Begin there will be 10 seconds of silence before the sound starts. Click when you think 15 seconds of the sound that follows has passed.":"Press Begin, then press the button when you think 15 seconds have passed.";
+  $("#begin").onclick=()=>t.calib?(show("s-calib"),setTimeout(run,10000)):run();
+  show("s-ready")}
+function run(){
+  const t=plan[idx];show("s-trial");
+  const h=play(t.cond,true);
+  cur={h,t0:performance.now(),hidden:0};
+  cur.to=setTimeout(()=>respond(true),MAXT*1000);
+  document.addEventListener("keydown",key);
+  document.addEventListener("visibilitychange",vis)}
+const vis=()=>{if(cur&&document.hidden)cur.hidden=1};
+const key=e=>{if(e.code==="Space"&&!e.repeat){e.preventDefault();respond(false)}};
+$("#resp").onclick=()=>respond(false);
+function respond(timeout){
+  if(!cur)return;const el=(performance.now()-cur.t0)/1000,t=plan[idx];
+  clearTimeout(cur.to);halt(cur.h);
+  document.removeEventListener("keydown",key);document.removeEventListener("visibilitychange",vis);
+  rows.push({name:P.name,trial_number:rows.length,practice:t.practice,block_position:t.block,condition:t.cond,trial_in_block:t.t,calibration:t.calib,produced_s:el.toFixed(3),ratio:(el/TARGET).toFixed(3),error_s:(el-TARGET).toFixed(3),timeout:timeout?1:0,tab_hidden:cur.hidden,counted_or_used_clock:"",pleasantness_rating:"",timestamp:new Date().toISOString()});
+  cur=null;
+  show("none");
+  setTimeout(()=>{if(t.last){$("#pl").hidden=t.cond==="silence";show("s-survey")}else{idx++;step()}},700);
+}
+$("#aro").oninput=e=>$("#arov").textContent=e.target.value;
+$("#sgo").onclick=()=>{const b=plan[idx].block;
+  rows.filter(r=>r.block_position===b).forEach(r=>{r.pleasantness_rating=plan[idx].cond==="silence"?"":$("#aro").value;r.counted_or_used_clock=$("#cnt").value});
+  $("#aro").value=5;$("#arov").textContent=5;$("#cnt").value="no";idx++;step()};
+
+// output
+const csv=a=>{const k=Object.keys(a[0]);return[k.join(","),...a.map(r=>k.map(c=>String(r[c]).replace(/,/g,";")).join(","))].join("\n")};
+let SUM=[];
+function finish(){
+  SUM=[];
+  const L={silence:"Silence (control)",pink:"Smooth noise",rain:"Rain/crackle",siren:"Siren",orch:"Orchestral piece",meter:"Changing tempo and meter"};
+  $("#res").innerHTML="";
+  COND.forEach(c=>{const r=rows.filter(x=>!x.practice&&x.condition===c);if(!r.length)return;
+    const acc=r.reduce((s,x)=>s+Math.max(0,100-Math.abs(+x.error_s)/TARGET*100),0)/r.length;SUM.push({l:L[c],acc,avg:r.reduce((s,x)=>s+ +x.produced_s,0)/r.length});
+    const d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)";
+    const a=document.createElement("span"),b=document.createElement("b");a.textContent=L[c];b.textContent=Math.round(acc)+"%";d.append(a,b);$("#res").append(d)});
+  $("#t1").value=csv(rows);$("#t2").value=csv([P]);show("s-done")}
+async function save(name,text){
+  try{const d=window.claude&&await window.claude.use("downloads");
+    if(d){await d.save({filename:name,data:text});return}}catch(e){}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith(".pdf")?"application/pdf":"text/csv"}));a.download=name;a.click()}
+$("#d1").onclick=()=>save(`${P.name.replace(/\W+/g,"_")}_trials.csv`,$("#t1").value);
+$("#d2").onclick=()=>save(`${P.name.replace(/\W+/g,"_")}_participants.csv`,$("#t2").value);
+$("#d3").onclick=()=>{
+  if(!window.jspdf){window.print();return}
+  const doc=new window.jspdf.jsPDF(),dt=new Date().toLocaleDateString();
+  doc.setFontSize(18);doc.text("Sound and Time Study: My Results",20,25);
+  doc.setFontSize(12);doc.text(`Name: ${P.name}`,20,38);doc.text(`Date: ${dt}`,20,46);
+  doc.text("Accuracy = how close you were to 15 seconds (100% = exactly 15 s).",20,58);
+  let y=74;doc.setFontSize(13);
+  SUM.forEach(s=>{doc.text(s.l,20,y);doc.text(`${Math.round(s.acc)}% accurate`,100,y);doc.text(`avg ${s.avg.toFixed(1)} s`,160,y);y+=10});
+  doc.setFontSize(12);doc.text("Thank you for taking part!",20,y+10);
+  save(`${P.name.replace(/\W+/g,"_")}_results.pdf`,doc.output("arraybuffer"))};
+$("#d4").onclick=()=>{
+  if(!window.jspdf){window.print();return}
+  const L={silence:"Silence (control)",pink:"Smooth noise",rain:"Rain/crackle",siren:"Siren",orch:"Orchestral piece",meter:"Changing tempo and meter"};
+  const doc=new window.jspdf.jsPDF();
+  doc.setFontSize(16);doc.text("Sound and Time Study: Every Trial",20,22);
+  doc.setFontSize(11);doc.text(`Name: ${P.name}`,20,31);
+  let y=44;doc.setFont("helvetica","bold");doc.text("Sound #",20,y);doc.text("Kind of sound",55,y);doc.text("Time pressed",130,y);
+  doc.setFont("helvetica","normal");y+=8;
+  rows.forEach(r=>{if(y>280){doc.addPage();y=20}
+    doc.text(r.practice?"Practice":String(r.block_position),20,y);doc.text(L[r.condition],55,y);
+    doc.text(`${(+r.produced_s).toFixed(3)} s`+(r.timeout?" (timed out)":""),130,y);y+=7});
+  save(`${P.name.replace(/\W+/g,"_")}_all_trials.pdf`,doc.output("arraybuffer"))};
+</script>
+</body>
+</html>
